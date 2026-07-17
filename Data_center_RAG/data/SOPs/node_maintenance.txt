@@ -1,0 +1,21 @@
+Standard Operating Procedure
+
+Title:
+Worker Node Maintenance
+
+Steps:
+
+1. Drain the node.
+
+kubectl drain worker-node-02
+
+2. Perform OS updates.
+
+3. Reboot the server.
+
+4. Uncordon the node.
+
+kubectl uncordon worker-node-02
+
+Expected Result:
+Applications should automatically reschedule.

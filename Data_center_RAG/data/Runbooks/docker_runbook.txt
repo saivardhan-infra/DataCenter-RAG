@@ -1,0 +1,23 @@
+Runbook: Docker Container Troubleshooting
+
+Purpose:
+Troubleshoot failed Docker containers.
+
+Procedure:
+
+1. Check running containers.
+
+docker ps -a
+
+2. View container logs.
+
+docker logs <container-id>
+
+3. Restart the container.
+
+docker restart <container-id>
+
+4. Verify application health.
+
+Expected Result:
+Container status should be Up.

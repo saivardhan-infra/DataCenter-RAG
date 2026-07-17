@@ -1,0 +1,29 @@
+Production Data Center Architecture
+
+Infrastructure:
+
+3 Kubernetes Control Plane Nodes
+
+6 Kubernetes Worker Nodes
+
+Docker Runtime
+
+NGINX Ingress Controller
+
+Prometheus Monitoring
+
+Grafana Dashboard
+
+Jenkins CI/CD
+
+Private Docker Registry
+
+Terraform Infrastructure
+
+AWS EC2 Virtual Machines
+
+Backup Schedule:
+Daily at 02:00 AM
+
+Disaster Recovery:
+Secondary region with automated failover.

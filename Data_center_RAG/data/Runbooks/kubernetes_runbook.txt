@@ -1,0 +1,30 @@
+Runbook: CrashLoopBackOff Troubleshooting
+
+Purpose:
+This runbook describes how to troubleshoot CrashLoopBackOff errors.
+
+Procedure:
+
+Step 1:
+Check pod status.
+
+kubectl get pods
+
+Step 2:
+View logs.
+
+kubectl logs <pod-name>
+
+Step 3:
+Check ConfigMaps and Secrets.
+
+Step 4:
+Verify image version.
+
+Step 5:
+Restart deployment.
+
+kubectl rollout restart deployment <deployment-name>
+
+Expected Result:
+Pods should return to the Running state.

@@ -1,0 +1,21 @@
+Standard Operating Procedure
+
+Title:
+Server Restart Procedure
+
+Steps:
+
+1. Notify all users.
+
+2. Stop running applications.
+
+3. Verify backup completion.
+
+4. Restart the server.
+
+5. Verify all services are active.
+
+6. Monitor CPU and Memory for 15 minutes.
+
+Success Criteria:
+Server returns to normal operation with no errors.

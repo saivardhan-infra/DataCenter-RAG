@@ -1,0 +1,31 @@
+Incident ID: INC-001
+
+Title:
+High CPU Utilization on Kubernetes Worker Node
+
+Date:
+2026-06-20
+
+Severity:
+High
+
+Affected Server:
+worker-node-02
+
+Problem:
+Prometheus detected CPU usage above 97% for more than 15 minutes.
+
+Root Cause:
+A memory leak was found in the payment-service container, causing excessive CPU consumption.
+
+Impact:
+Customer transactions experienced delays of approximately 8 seconds.
+
+Resolution:
+1. Identified the faulty pod.
+2. Restarted the deployment.
+3. Updated the application to version 2.1.
+4. Verified CPU utilization returned to below 35%.
+
+Status:
+Resolved
