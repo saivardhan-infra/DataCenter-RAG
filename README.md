@@ -1,20 +1,48 @@
-# Data Center RAG Application
+# 🚀 DataCenter-RAG  
+## AI EPC Project Intelligence Platform
 
-This project wraps an existing LangChain RAG pipeline in a production-style FastAPI application with file uploads and a small React frontend.
+An AI-powered engineering document intelligence platform that uses **Retrieval Augmented Generation (RAG)** and **multi-agent architecture** to answer questions from EPC (Engineering, Procurement, and Construction) project documents.
 
-## Run the backend
+The platform allows users to upload engineering documents, automatically extract knowledge, store it in a vector database, and interact with specialized AI agents for project intelligence.
 
-```bash
-uvicorn app:app --reload
-```
+---
 
-## Run the frontend
+# 📌 Overview
 
-Open the file in a browser or serve it with a simple static server:
+Large-scale EPC projects contain huge amounts of unstructured information:
 
-```bash
-python -m http.server 3000 --directory frontend
-```
+- Engineering documents
+- SOPs
+- Incident reports
+- Compliance documents
+- Commissioning procedures
+- Project schedules
 
-Then visit http://127.0.0.1:3000/
-# DataCenter-RAG
+Finding relevant information manually is slow and error-prone.
+
+**DataCenter-RAG solves this problem by combining:**
+
+- Large Language Models (LLMs)
+- Retrieval Augmented Generation
+- Vector Search
+- LangGraph Agents
+- Document Intelligence
+
+---
+
+# ✨ Features
+
+## 📄 Intelligent Document Upload
+
+- Upload engineering documents (PDF/DOCX/TXT)
+- Automatic document processing
+- Text extraction
+- Semantic chunking
+- Embedding generation
+
+
+## 🔍 RAG-Based Question Answering
+
+The system answers questions only from uploaded project documents.
+
+Pipeline:
