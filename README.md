@@ -217,14 +217,3 @@ DataCenter-RAG/
 
 
 ---
-
-# ⚙️ Installation & Setup
-
-## 1. Clone Repository
-
-```bash
-git clone https://github.com/YOUR_USERNAME/DataCenter-RAG.git
-
-cd DataCenter-RAG
-
-'''
