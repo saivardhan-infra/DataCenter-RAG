@@ -1,4 +1,29 @@
-.env
-.venv/
+# Python
 __pycache__/
-.ipynb_checkpoints/
+*.py[cod]
+*.pyo
+
+# Virtual environment
+.venv/
+venv/
+
+# Environment variables
+.env
+
+# Uploaded documents
+uploads/
+data/uploads/
+
+# Vector database
+chroma_db/
+
+# Node
+frontend/node_modules/
+frontend/dist/
+
+# Logs
+*.log
+
+# OS files
+.vscode/
+.DS_Store

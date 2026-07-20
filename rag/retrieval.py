@@ -6,7 +6,7 @@ from typing import Any, List
 from dotenv import load_dotenv
 from langchain_chroma import Chroma
 from langchain_core.documents import Document
-from langchain_huggingface import HuggingFaceEmbeddings
+#from langchain_huggingface import HuggingFaceEmbeddings
 
 from rag.ingestion import DATA_DIR, PERSIST_DIR, get_embeddings, split_documents, load_documents_from_file
 

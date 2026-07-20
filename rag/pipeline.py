@@ -2,8 +2,9 @@ from __future__ import annotations
 
 from typing import Any
 
-from langchain_classic.chains import create_retrieval_chain
-from langchain_classic.chains.combine_documents import create_stuff_documents_chain
+from langchain.chains import create_retrieval_chain
+from langchain.chains.combine_documents import create_stuff_documents_chain
+from langchain_core.documents import Document
 from langchain_core.prompts import ChatPromptTemplate
 
 from rag.llm import get_llm
@@ -11,38 +12,77 @@ from rag.retrieval import build_retriever, initialize_seed_documents
 
 
 def get_rag_chain() -> Any:
-    """Construct the retrieval and generation chain used for Q&A."""
-    initialize_seed_documents()
 
     llm = get_llm()
     retriever = build_retriever(k=3)
 
-    system_prompt = """You are a helpful assistant for a data center operations team.
-Use the retrieved context to answer the user's question.
-If the context does not contain enough information, say that clearly.
-Keep the answer concise and practical.
+    system_prompt = """
+You are an AI EPC Project Intelligence Assistant.
 
-Context: {context}"""
+You MUST answer ONLY from the retrieved context.
 
-    prompt = ChatPromptTemplate(
+Rules:
+- Never use your own knowledge.
+- If the answer is not present in the retrieved documents, reply:
+"The information is not available in the uploaded project documents."
+
+Context:
+{context}
+"""
+
+    prompt = ChatPromptTemplate.from_messages(
         [
             ("system", system_prompt),
             ("human", "{input}"),
         ]
     )
 
-    document_chain = create_stuff_documents_chain(llm, prompt)
-    return create_retrieval_chain(retriever, document_chain)
+    document_chain = create_stuff_documents_chain(
+        llm,
+        prompt,
+    )
+
+    return create_retrieval_chain(
+        retriever,
+        document_chain,
+    )
 
 
-def ask_question(question: str) -> str:
-    """Answer a question using the retrieval chain and return the answer text."""
-    if not question or not question.strip():
-        raise ValueError("The question cannot be empty.")
+def retrieve_context(question: str) -> list[Document]:
+    
+
+    retriever = build_retriever(k=3)
+
+    return retriever.invoke(question)
+
+
+def ask_question(question: str) -> dict:
 
     rag_chain = get_rag_chain()
-    response = rag_chain.invoke({"input": question})
-    answer = response.get("answer") if isinstance(response, dict) else None
-    if not answer:
-        raise RuntimeError("The retrieval pipeline did not return an answer.")
-    return str(answer)
+
+    response = rag_chain.invoke(
+        {
+            "input": question,
+        }
+    )
+
+    print("\n========== RAG RESPONSE ==========")
+    print(response)
+    print("==================================\n")
+
+
+    answer = response["answer"]
+
+
+    sources = []
+
+    for doc in response["context"]:
+        sources.append(
+            doc.metadata
+        )
+
+
+    return {
+        "answer": answer,
+        "sources": sources
+    }

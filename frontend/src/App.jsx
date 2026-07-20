@@ -1,90 +1,400 @@
-import { useState } from 'react';
+import { useState } from "react";
 
 function App() {
+
   const [file, setFile] = useState(null);
-  const [uploadStatus, setUploadStatus] = useState('');
-  const [question, setQuestion] = useState('');
-  const [answer, setAnswer] = useState('');
-  const [loading, setLoading] = useState(false);
+  const [uploadStatus, setUploadStatus] = useState("");
+
+  const [question, setQuestion] = useState("");
+  const [answer, setAnswer] = useState("");
+  const [agent, setAgent] = useState("");
+
+  const [uploadLoading, setUploadLoading] = useState(false);
+  const [chatLoading, setChatLoading] = useState(false);
+
+
 
   const uploadDocument = async () => {
+
     if (!file) {
-      setUploadStatus('Please choose a file first.');
+      setUploadStatus("Please choose a file first.");
       return;
     }
+
 
     const formData = new FormData();
-    formData.append('file', file);
 
-    setLoading(true);
-    setUploadStatus('Uploading...');
+    formData.append(
+      "file",
+      file
+    );
+
+
+    setUploadLoading(true);
+    setUploadStatus("Uploading...");
+
 
     try {
-      const response = await fetch('http://127.0.0.1:8001/upload', {
-        method: 'POST',
-        body: formData,
-      });
+
+      const response = await fetch(
+        "http://127.0.0.1:8000/upload/",
+        {
+          method: "POST",
+          body: formData,
+        }
+      );
+
+
       const data = await response.json();
-      if (!response.ok) throw new Error(data.detail || 'Upload failed');
-      setUploadStatus(`Uploaded ${data.filename}`);
-    } catch (error) {
-      setUploadStatus(error.message);
+
+
+      if (!response.ok) {
+
+        throw new Error(
+          data.detail || "Upload failed"
+        );
+
+      }
+
+
+      setUploadStatus(
+        `Uploaded successfully: ${data.filename}`
+      );
+
+
+    } catch(error) {
+
+
+      console.error(
+        "Upload error:",
+        error
+      );
+
+
+      setUploadStatus(
+        `Upload failed: ${error.message}`
+      );
+
+
     } finally {
-      setLoading(false);
+
+      setUploadLoading(false);
+
     }
+
   };
+
+
+
 
   const askQuestion = async () => {
+
+
     if (!question.trim()) {
-      setAnswer('Please enter a question.');
+
+      setAnswer(
+        "Please enter a question."
+      );
+
       return;
+
     }
 
-    setLoading(true);
-    setAnswer('Generating answer...');
+
+
+    setChatLoading(true);
+
+    setAnswer(
+      "Generating answer..."
+    );
+
+    setAgent("");
+
+
 
     try {
-      const response = await fetch('http://127.0.0.1:8001/ask', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ question }),
-      });
+
+
+      const response = await fetch(
+        "http://127.0.0.1:8000/chat",
+        {
+          method: "POST",
+
+          headers: {
+            "Content-Type": "application/json",
+          },
+
+
+          body: JSON.stringify({
+
+            question: question
+
+          }),
+
+        }
+      );
+
+
+
       const data = await response.json();
-      if (!response.ok) throw new Error(data.detail || 'Request failed');
-      setAnswer(data.answer);
-    } catch (error) {
-      setAnswer(error.message);
+
+
+
+      if (!response.ok) {
+
+        throw new Error(
+          data.detail || "Request failed"
+        );
+
+      }
+
+
+
+      setAgent(
+        data.agent
+      );
+
+
+      setAnswer(
+        data.answer
+      );
+
+
+
+    } catch(error) {
+
+
+      console.error(
+        "Chat error:",
+        error
+      );
+
+
+      setAnswer(
+        error.message
+      );
+
+
+
     } finally {
-      setLoading(false);
+
+
+      setChatLoading(false);
+
+
     }
+
   };
 
+
+
+
   return (
+
     <div className="app-shell">
-      <h1>Data Center RAG Assistant</h1>
-      <p>Upload documents and ask questions about them.</p>
+
+
+      <h1>
+        AI EPC Project Intelligence Platform
+      </h1>
+
+
+      <p>
+        Upload engineering documents and ask
+        project-related questions.
+      </p>
+
+
+
 
       <div className="card">
-        <label htmlFor="file">Upload document</label>
-        <input id="file" type="file" onChange={(event) => setFile(event.target.files?.[0] || null)} />
-        <button onClick={uploadDocument} disabled={loading}>Upload</button>
-        <div className="status">{uploadStatus}</div>
-      </div>
 
-      <div className="card">
-        <label htmlFor="question">Ask a question</label>
-        <textarea
-          id="question"
-          rows="4"
-          value={question}
-          onChange={(event) => setQuestion(event.target.value)}
-          placeholder="Example: How do I fix CrashLoopBackOff?"
+
+        <h2>
+          Upload Document
+        </h2>
+
+
+
+        <input
+
+          type="file"
+
+          onChange={(event)=>{
+
+            setFile(
+              event.target.files?.[0] || null
+            );
+
+            setUploadStatus("");
+
+          }}
+
         />
-        <button onClick={askQuestion} disabled={loading}>Ask</button>
-        <div className="answer">{answer}</div>
+
+
+
+        {
+          file && (
+
+            <p>
+              Selected: {file.name}
+            </p>
+
+          )
+        }
+
+
+
+
+        <button
+
+          onClick={uploadDocument}
+
+          disabled={uploadLoading}
+
+        >
+
+          {
+            uploadLoading
+            ?
+            "Uploading..."
+            :
+            "Upload"
+          }
+
+        </button>
+
+
+
+
+        <p className="status">
+
+          {uploadStatus}
+
+        </p>
+
+
+
       </div>
+
+
+
+
+
+
+      <div className="card">
+
+
+        <h2>
+          Ask AI Assistant
+        </h2>
+
+
+
+        <textarea
+
+          rows="5"
+
+          value={question}
+
+          onChange={(event)=>
+            setQuestion(
+              event.target.value
+            )
+          }
+
+          placeholder="Example: How to troubleshoot CrashLoopBackOff?"
+
+        />
+
+
+
+        <br />
+
+
+
+        <button
+
+          onClick={askQuestion}
+
+          disabled={chatLoading}
+
+        >
+
+          {
+            chatLoading
+            ?
+            "Thinking..."
+            :
+            "Ask"
+          }
+
+
+        </button>
+
+
+
+
+
+        {
+          agent && (
+
+            <div className="answer">
+
+
+              <h3>
+                Agent:
+              </h3>
+
+
+              <p>
+                {agent}
+              </p>
+
+
+            </div>
+
+          )
+        }
+
+
+
+
+
+        {
+          answer && (
+
+            <div className="answer">
+
+
+              <h3>
+                Answer:
+              </h3>
+
+
+              <p>
+                {answer}
+              </p>
+
+
+            </div>
+
+          )
+        }
+
+
+
+      </div>
+
+
+
+
     </div>
+
   );
+
 }
+
 
 export default App;
