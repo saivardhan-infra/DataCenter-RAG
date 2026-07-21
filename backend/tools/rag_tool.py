@@ -4,18 +4,14 @@ from rag.pipeline import ask_question
 
 
 @tool
-def rag_search(question: str) -> str:
+def rag_search(question:str):
     """
-    Search the EPC project documents using the RAG pipeline.
+    Search EPC project documents.
     """
-
-    print("=" * 50)
-    print("RAG TOOL CALLED")
-    print(question)
-    print("=" * 50)
-
 
     result = ask_question(question)
 
-
-    return result["answer"]
+    return {
+    "answer": result["answer"],
+    "sources": result["sources"]
+}

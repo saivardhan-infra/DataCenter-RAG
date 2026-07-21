@@ -179,33 +179,45 @@ def get_embeddings():
 
 
 
+from backend.services.document_classifier import classify_document
+
+
 def process_uploaded_file(
-        file: UploadFile
+    file: UploadFile
 ) -> dict[str, Any]:
 
     validate_upload_file(file)
 
-
     saved_path = save_upload_file(file)
 
+    documents = load_documents_from_file(saved_path)
 
-    documents = load_documents_from_file(
-        saved_path
-    )
+    # -------------------------------
+    # Classify document
+    # -------------------------------
+    metadata = classify_document(file.filename)
 
+    # Attach metadata to every page
+    for doc in documents:
 
-    chunks = split_documents(
-        documents
-    )
+        doc.metadata["document_type"] = metadata["document_type"]
+        doc.metadata["discipline"] = metadata["discipline"]
+        doc.metadata["project"] = metadata["project"]
+        doc.metadata["filename"] = file.filename
 
+    chunks = split_documents(documents)
+
+    # Attach metadata to every chunk
+    for chunk in chunks:
+
+        chunk.metadata["document_type"] = metadata["document_type"]
+        chunk.metadata["discipline"] = metadata["discipline"]
+        chunk.metadata["project"] = metadata["project"]
+        chunk.metadata["filename"] = file.filename
 
     from rag.retrieval import add_documents_to_vectorstore
 
-
-    count = add_documents_to_vectorstore(
-        chunks
-    )
-
+    count = add_documents_to_vectorstore(chunks)
 
     return {
 
@@ -215,10 +227,19 @@ def process_uploaded_file(
 
         "original_filename": file.filename,
 
+        "document_type": metadata["document_type"],
+
+        "discipline": metadata["discipline"],
+
+        "project": metadata["project"],
+
+        "pages": len(documents),
+
+        "chunks": len(chunks),
+
         "documents_added": count
 
     }
-
 
 
 def ingest_project_data():

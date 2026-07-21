@@ -3,36 +3,34 @@ import { useState } from "react";
 function App() {
 
   const [file, setFile] = useState(null);
-  const [uploadStatus, setUploadStatus] = useState("");
+
+  const [uploadInfo, setUploadInfo] = useState(null);
 
   const [question, setQuestion] = useState("");
+
   const [answer, setAnswer] = useState("");
+
   const [agent, setAgent] = useState("");
 
+  const [sources, setSources] = useState([]);
+
   const [uploadLoading, setUploadLoading] = useState(false);
+
   const [chatLoading, setChatLoading] = useState(false);
 
 
 
-  const uploadDocument = async () => {
+  async function uploadDocument() {
 
-    if (!file) {
-      setUploadStatus("Please choose a file first.");
-      return;
-    }
-
+    if (!file) return;
 
     const formData = new FormData();
 
-    formData.append(
-      "file",
-      file
-    );
-
+    formData.append("file", file);
 
     setUploadLoading(true);
-    setUploadStatus("Uploading...");
 
+    setUploadInfo(null);
 
     try {
 
@@ -44,76 +42,32 @@ function App() {
         }
       );
 
-
       const data = await response.json();
 
+      setUploadInfo(data);
 
-      if (!response.ok) {
+    } catch (err) {
 
-        throw new Error(
-          data.detail || "Upload failed"
-        );
-
-      }
-
-
-      setUploadStatus(
-        `Uploaded successfully: ${data.filename}`
-      );
-
-
-    } catch(error) {
-
-
-      console.error(
-        "Upload error:",
-        error
-      );
-
-
-      setUploadStatus(
-        `Upload failed: ${error.message}`
-      );
-
-
-    } finally {
-
-      setUploadLoading(false);
+      alert(err);
 
     }
 
-  };
+    setUploadLoading(false);
+  }
 
 
 
-
-  const askQuestion = async () => {
-
-
-    if (!question.trim()) {
-
-      setAnswer(
-        "Please enter a question."
-      );
-
-      return;
-
-    }
-
-
+  async function askQuestion() {
 
     setChatLoading(true);
 
-    setAnswer(
-      "Generating answer..."
-    );
+    setAnswer("");
 
     setAgent("");
 
-
+    setSources([]);
 
     try {
-
 
       const response = await fetch(
         "http://127.0.0.1:8000/chat",
@@ -124,277 +78,178 @@ function App() {
             "Content-Type": "application/json",
           },
 
-
           body: JSON.stringify({
-
-            question: question
-
+            question,
           }),
-
         }
       );
 
-
-
       const data = await response.json();
 
+      setAgent(data.agent);
 
+      setAnswer(data.answer);
 
-      if (!response.ok) {
+      setSources(data.sources);
 
-        throw new Error(
-          data.detail || "Request failed"
-        );
+    } catch (err) {
 
-      }
-
-
-
-      setAgent(
-        data.agent
-      );
-
-
-      setAnswer(
-        data.answer
-      );
-
-
-
-    } catch(error) {
-
-
-      console.error(
-        "Chat error:",
-        error
-      );
-
-
-      setAnswer(
-        error.message
-      );
-
-
-
-    } finally {
-
-
-      setChatLoading(false);
-
+      alert(err);
 
     }
 
-  };
-
+    setChatLoading(false);
+  }
 
 
 
   return (
 
-    <div className="app-shell">
+    <div style={{padding:40,fontFamily:"Arial"}}>
 
-
-      <h1>
-        AI EPC Project Intelligence Platform
-      </h1>
-
+      <h1>AI EPC Project Intelligence Platform</h1>
 
       <p>
-        Upload engineering documents and ask
-        project-related questions.
+        Upload EPC Engineering Documents and ask AI questions.
       </p>
 
+      <hr/>
 
+      <h2>Upload Document</h2>
 
+      <input
 
-      <div className="card">
+        type="file"
 
+        onChange={(e)=>setFile(e.target.files[0])}
 
-        <h2>
-          Upload Document
-        </h2>
+      />
 
+      <br/><br/>
 
+      <button
 
-        <input
+        onClick={uploadDocument}
 
-          type="file"
+      >
 
-          onChange={(event)=>{
+        {uploadLoading ? "Uploading..." : "Upload"}
 
-            setFile(
-              event.target.files?.[0] || null
-            );
+      </button>
 
-            setUploadStatus("");
+      <br/><br/>
 
+      {
+
+        uploadInfo && (
+
+          <div
+          style={{
+            border:"1px solid gray",
+            padding:20,
+            borderRadius:10
           }}
+          >
 
-        />
+            <h3>Document Indexed Successfully</h3>
 
+            <p><b>Filename:</b> {uploadInfo.original_filename}</p>
 
+            <p><b>Document Type:</b> {uploadInfo.document_type}</p>
 
-        {
-          file && (
+            <p><b>Discipline:</b> {uploadInfo.discipline}</p>
 
-            <p>
-              Selected: {file.name}
-            </p>
+            <p><b>Project:</b> {uploadInfo.project}</p>
 
-          )
-        }
+            <p><b>Pages:</b> {uploadInfo.pages}</p>
 
+            <p><b>Chunks:</b> {uploadInfo.chunks}</p>
 
+            <p><b>Indexed:</b> {uploadInfo.documents_added}</p>
 
+          </div>
 
-        <button
+        )
 
-          onClick={uploadDocument}
+      }
 
-          disabled={uploadLoading}
+      <hr/>
 
-        >
+      <h2>Ask AI</h2>
 
-          {
-            uploadLoading
-            ?
-            "Uploading..."
-            :
-            "Upload"
-          }
+      <textarea
 
-        </button>
+        rows={5}
 
+        cols={70}
 
+        value={question}
 
+        onChange={(e)=>setQuestion(e.target.value)}
 
-        <p className="status">
+      />
 
-          {uploadStatus}
+      <br/><br/>
 
-        </p>
+      <button
 
+        onClick={askQuestion}
 
+      >
 
-      </div>
+        {chatLoading ? "Thinking..." : "Ask"}
 
+      </button>
 
+      {
 
+        answer && (
 
+          <div
+          style={{
+            marginTop:30,
+            border:"1px solid gray",
+            padding:20,
+            borderRadius:10
+          }}
+          >
 
+            <h3>Selected Agent</h3>
 
-      <div className="card">
+            <p>{agent}</p>
 
+            <h3>Answer</h3>
 
-        <h2>
-          Ask AI Assistant
-        </h2>
+            <p>{answer}</p>
 
+            <h3>Sources</h3>
 
+            <ul>
 
-        <textarea
+            {
 
-          rows="5"
+              sources.map((s,index)=>(
 
-          value={question}
+                <li key={index}>
+                  {s}
+                </li>
 
-          onChange={(event)=>
-            setQuestion(
-              event.target.value
-            )
-          }
+              ))
 
-          placeholder="Example: How to troubleshoot CrashLoopBackOff?"
+            }
 
-        />
+            </ul>
 
+          </div>
 
+        )
 
-        <br />
-
-
-
-        <button
-
-          onClick={askQuestion}
-
-          disabled={chatLoading}
-
-        >
-
-          {
-            chatLoading
-            ?
-            "Thinking..."
-            :
-            "Ask"
-          }
-
-
-        </button>
-
-
-
-
-
-        {
-          agent && (
-
-            <div className="answer">
-
-
-              <h3>
-                Agent:
-              </h3>
-
-
-              <p>
-                {agent}
-              </p>
-
-
-            </div>
-
-          )
-        }
-
-
-
-
-
-        {
-          answer && (
-
-            <div className="answer">
-
-
-              <h3>
-                Answer:
-              </h3>
-
-
-              <p>
-                {answer}
-              </p>
-
-
-            </div>
-
-          )
-        }
-
-
-
-      </div>
-
-
-
+      }
 
     </div>
 
   );
 
 }
-
 
 export default App;

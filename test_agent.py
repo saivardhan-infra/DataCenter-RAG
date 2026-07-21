@@ -1,15 +1,21 @@
-from langchain_core.messages import HumanMessage
+import chromadb
 
-from backend.workflows.graph import graph
-
-response = graph.invoke(
-    {
-        "messages": [
-            HumanMessage(
-                content="How do I fix CrashLoopBackOff?"
-            )
-        ]
-    }
+client = chromadb.PersistentClient(
+    path="chroma_db"
 )
 
-print(response["messages"][-1].content)
+collection = client.get_collection(
+    name="documents"
+)
+
+result = collection.get(
+    limit=5,
+    include=["metadatas","documents"]
+)
+
+print(result["metadatas"])
+
+print("\n----CONTENT----")
+
+for doc in result["documents"]:
+    print(doc[:200])

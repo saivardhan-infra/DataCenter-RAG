@@ -1,58 +1,85 @@
-from langchain_core.messages import HumanMessage
+from rag.pipeline import ask_question
 
 from backend.agents.compliance.agent import compliance_agent
 from backend.agents.schedule.agent import schedule_agent
-from backend.agents.qa.agent import qa_agent
 from backend.agents.commissioning.agent import commissioning_agent
-
-
-AGENTS = {
-
-    "compliance": compliance_agent,
-
-    "schedule": schedule_agent,
-
-    "qa": qa_agent,
-
-    "commissioning": commissioning_agent,
-
-}
-
-
+from backend.agents.supplychain.agent import supply_chain_agent
+from backend.agents.drawing_review.agent import drawing_review_agent
+from backend.agents.qms.agent import qms_agent
 
 def execute_agent(agent_name: str, question: str):
+
+
+    if agent_name == "qa":
+
+        result = ask_question(question)
+
+        return {
+            "agent": "qa",
+            "answer": result["answer"],
+            "sources": result.get("sources", []),
+        }
+
+
+
+    AGENTS = {
+        "compliance": compliance_agent,
+        "schedule": schedule_agent,
+        "commissioning": commissioning_agent,
+        "supply_chain": supply_chain_agent,
+        "drawing_review": drawing_review_agent,
+        "qms": qms_agent,
+    }
+
 
     agent = AGENTS.get(agent_name)
 
 
     if not agent:
+
         return {
-            "answer": "No suitable agent found",
-            "agent": "none"
+            "agent": "none",
+            "answer": "No suitable agent found.",
+            "sources": [],
         }
+
 
 
     result = agent.invoke(
         {
             "messages": [
-                HumanMessage(
-                    content=question
-                )
-            ]
+                question
+            ],
+            "sources": []
         }
     )
 
 
-    messages = result["messages"]
+    print("\n========== AGENT RESULT ==========")
+    print(result)
 
 
-    final_message = messages[-1].content
+
+    answer = result["messages"][-1].content
+
+
+    sources = result.get(
+        "sources",
+        []
+    )
+
+
+    print("\nFINAL AGENT SOURCES:")
+    print(sources)
+
 
 
     return {
 
-        "answer": final_message,
+        "agent": agent_name,
 
-        "agent": agent_name
+        "answer": answer,
+
+        "sources": sources,
 
     }
